@@ -43,17 +43,18 @@ def gupy():
     # endpoint do portal, não documentado: pode mudar ou parar de responder
     lidas = 0
     for termo in BUSCAS:
-        q = urllib.parse.urlencode({"jobName": termo, "limit": 50, "offset": 0})
-        dados = baixar(f"https://portal.gupy.io/api/job-search/jobs?{q}")["data"]
-        if dados and not lidas:
-            print("[gupy] campos recebidos:", ", ".join(dados[0]))
-        lidas += len(dados)
-        for v in dados:
-            remoto = v.get("workplaceType") == "remote" or v.get("isRemoteWork")
-            yield {"titulo": v["name"], "empresa": v.get("careerPageName", ""),
-                   "local": "remoto" if remoto else f'{v.get("city", "")} {v.get("state", "")}',
-                   "descricao": v.get("description", ""), "url": v["jobUrl"]}
-        time.sleep(1.5)
+        for offset in range(0, 1000, 50):  # até 20 páginas por termo
+            q = urllib.parse.urlencode({"jobName": termo, "limit": 50, "offset": offset})
+            dados = baixar(f"https://portal.gupy.io/api/job-search/jobs?{q}")["data"]
+            lidas += len(dados)
+            for v in dados:
+                remoto = v.get("workplaceType") == "remote" or v.get("isRemoteWork")
+                yield {"titulo": v["name"], "empresa": v.get("careerPageName", ""),
+                       "local": "remoto" if remoto else f'{v.get("city", "")} {v.get("state", "")}',
+                       "descricao": v.get("description", ""), "url": v["jobUrl"]}
+            time.sleep(1.5)
+            if len(dados) < 50:
+                break
     print(f"[gupy] {lidas} vagas lidas antes do filtro")
 
 def greenhouse():
