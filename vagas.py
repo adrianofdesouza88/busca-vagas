@@ -21,7 +21,8 @@ LACUNAS = ["aws", "azure", "gcp", "terraform", "ansible", "python", "ingles"]
 TITULO_OK = ["devops", "infra", "sysadmin", "sre", "linux", "cloud", "plataforma", "platform"]
 TITULO_FORA = ["estagio", "estagiario", "senior", "sr", "especialista", "coordenador",
                "gerente", "lead", "banco de talentos"]
-LOCAIS_OK = ["sao paulo", "sao bernardo", "santo andre", "sao caetano", "diadema"]
+LOCAIS_OK = ["sao bernardo"]
+INCLUIR_REMOTO = False  # True para ver também as vagas remotas
 NOTA_MINIMA = 10
 # ---------------------------------
 
@@ -69,13 +70,18 @@ def lever():
                    "local": v.get("categories", {}).get("location", ""),
                    "descricao": v.get("descriptionPlain", "") + " " + extra, "url": v["hostedUrl"]}
 
+def local_ok(local):
+    local = norm(local)
+    if "remot" in local:
+        return INCLUIR_REMOTO
+    return any(p in local for p in LOCAIS_OK)
+
 def avaliar(v):
-    titulo, local = norm(v["titulo"]), norm(v["local"])
+    titulo = norm(v["titulo"])
     texto = titulo + " " + norm(v["descricao"])
     if not any(p in titulo for p in TITULO_OK) or any(tem(p, titulo) for p in TITULO_FORA):
         return None
-    remoto = "remot" in local
-    if not remoto and not any(p in local for p in LOCAIS_OK):
+    if not local_ok(v["local"]):
         return None
     achou = [p for p in PESOS if tem(p, texto)]
     nota = sum(PESOS[p] for p in achou)
@@ -104,8 +110,10 @@ def main():
     with open("vagas.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow([c[0] for c in cur.description])
-        w.writerows(cur)
-    print(f"{novas} vagas novas. Abra o arquivo vagas.csv")
+        col = [c[0] for c in cur.description].index("local")
+        linhas = [l for l in cur if local_ok(l[col])]
+        w.writerows(linhas)
+    print(f"{novas} vagas novas. {len(linhas)} no arquivo vagas.csv")
 
 if __name__ == "__main__":
     main()
