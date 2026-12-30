@@ -21,8 +21,8 @@ LACUNAS = ["aws", "azure", "gcp", "terraform", "ansible", "python", "ingles"]
 TITULO_OK = ["devops", "infra", "sysadmin", "sre", "linux", "cloud", "plataforma", "platform"]
 TITULO_FORA = ["estagio", "estagiario", "senior", "sr", "especialista", "coordenador",
                "gerente", "lead", "banco de talentos"]
-LOCAIS_OK = ["sao bernardo"]
-INCLUIR_REMOTO = False  # True para ver também as vagas remotas
+LOCAIS_OK = ["santo andre", "sao bernardo", "sao caetano", "diadema", "maua", "ribeirao pires", "rio grande da serra"]
+INCLUIR_REMOTO = True  # False para esconder as vagas remotas
 NOTA_MINIMA = 10
 # ---------------------------------
 
